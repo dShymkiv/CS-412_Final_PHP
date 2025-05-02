@@ -3,10 +3,6 @@ package dao;
 import java.sql.*;
 
 public class DatabaseConnection {
-    private static final String URL = "jdbc:mysql://cs.neiu.edu:3306/dshymkiv?serverTimezone=UTC&";
-    private static final String USER = "dshymkiv";
-    private static final String PASSWORD = "731324dsh@@X";
-    
     private Connection connection;
     
     public DatabaseConnection() {
