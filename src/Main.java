@@ -8,6 +8,39 @@ import java.util.Map;
 import java.util.Scanner;
 import java.math.BigDecimal;
 
+// Add Role enum
+enum Role {
+    ADMIN, OFFICE_MANAGER, THERAPIST
+}
+
+// Update AuthManager to use hardcoded passwords
+class AuthManager {
+    public static boolean checkPermission(Role role, String action) {
+        switch (action) {
+            case "edit_appointment":
+                return role == Role.ADMIN || role == Role.OFFICE_MANAGER;
+            case "add_patient":
+                return role == Role.ADMIN || role == Role.OFFICE_MANAGER;
+            case "add_treatment":
+                return role == Role.THERAPIST;
+            default:
+                return false;
+        }
+    }
+    public static boolean checkPassword(Role role, String password) {
+        switch (role) {
+            case ADMIN:
+                return "@dmin".equals(password);
+            case OFFICE_MANAGER:
+                return "23456q".equals(password);
+            case THERAPIST:
+                return "the4pist".equals(password);
+            default:
+                return false;
+        }
+    }
+}
+
 public class Main {
     private static Scanner scanner = new Scanner(System.in);
     private static DatabaseConnection db;
@@ -16,8 +49,11 @@ public class Main {
     private static AppointmentDAO appointmentDAO;
     private static PaymentDAO paymentDAO;
     private static TreatmentRecordDAO treatmentRecordDAO;
+    private static Role currentRole = Role.OFFICE_MANAGER;
+    private static boolean isAuthenticated = false;
     
     public static void main(String[] args) {
+        login();
         try {
             db = new DatabaseConnection();
             patientDAO = new PatientDAO(db);
@@ -212,6 +248,10 @@ public class Main {
     }
 
     private static void addNewPatient() throws SQLException {
+        if (!AuthManager.checkPermission(currentRole, "add_patient")) {
+            System.err.println("Not enough permissions to add a new patient.");
+            return;
+        }
         System.out.println("\nEnter data for new patient:");
         String name = getValidInput("Name: ", "Name must be at least 2 characters long", ValidationUtils::isValidName);
         String insuranceNumber = getValidInput("Insurance Number: ", "Insurance number must be at least 5 characters long", ValidationUtils::isValidInsuranceNumber);
@@ -526,6 +566,16 @@ public class Main {
     }
     
     private static void updateAppointment() throws SQLException {
+        if (!AuthManager.checkPermission(currentRole, "edit_appointment")) {
+            System.err.println("Not enough permissions to edit an appointment.");
+            return;
+        }
+        System.out.print("Enter password for this action: ");
+        String password = scanner.nextLine();
+        if (!AuthManager.checkPassword(currentRole, password)) {
+            System.err.println("Incorrect password. Access denied.");
+            return;
+        }
         String idStr = getValidInput("Enter appointment ID for update: ", "Invalid ID format", ValidationUtils::isValidId);
         int id = Integer.parseInt(idStr);
         
@@ -655,6 +705,10 @@ public class Main {
     }
     
     private static void addNewTreatmentRecord() throws SQLException {
+        if (!AuthManager.checkPermission(currentRole, "add_treatment")) {
+            System.err.println("Not enough permissions to add a treatment record.");
+            return;
+        }
         System.out.println("\nEnter data for new treatment record:");
         String appointmentIdStr = getValidInput("Appointment ID: ", "Invalid ID format", ValidationUtils::isValidId);
         String details = getValidInput("Treatment details: ", "Treatment details must be at least 10 characters long", ValidationUtils::isValidTreatmentDetails);
@@ -726,5 +780,28 @@ public class Main {
         record = new TreatmentRecord(id, record.getAppointment(), therapist, details);
         treatmentRecordDAO.update(record);
         System.out.println("Treatment record updated successfully.");
+    }
+
+    private static void login() {
+        System.out.println("Select your role:");
+        System.out.println("1. Admin");
+        System.out.println("2. Office Manager");
+        System.out.println("3. Therapist");
+        System.out.print("Enter choice (default Office Manager): ");
+        String input = scanner.nextLine();
+        switch (input) {
+            case "1": currentRole = Role.ADMIN; break;
+            case "2": currentRole = Role.OFFICE_MANAGER; break;
+            case "3": currentRole = Role.THERAPIST; break;
+            default: currentRole = Role.OFFICE_MANAGER;
+        }
+        System.out.print("Enter password for this role: ");
+        String password = scanner.nextLine();
+        if (AuthManager.checkPassword(currentRole, password)) {
+            isAuthenticated = true;
+        } else {
+            System.err.println("Incorrect password. Access denied.");
+            System.exit(1);
+        }
     }
 }
