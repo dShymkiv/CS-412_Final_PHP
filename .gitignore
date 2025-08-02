@@ -1,2 +1,88 @@
-# ... existing ignores ...
-.env 
+# Dependencies
+/vendor/
+/node_modules/
+
+# Environment files
+.env
+.env.local
+.env.production
+.env.staging
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+error_log
+access_log
+
+# Cache
+cache/
+tmp/
+temp/
+
+# Database
+*.sql
+*.sqlite
+*.db
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Compiled files
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+
+# Archives
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# PHP specific
+*.php~
+*.php.bak
+composer.lock
+
+# Configuration files with sensitive data
+config/local.php
+config/production.php
+
+# Uploaded files
+uploads/
+public/uploads/
+
+# Session files
+sessions/
+
+# Test coverage
+coverage/
+.phpunit.result.cache
+
+# Application specific
+*.cache
+storage/ 
